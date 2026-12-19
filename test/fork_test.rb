@@ -47,6 +47,10 @@ class ForkTest < Minitest::Test
     ["I'm sorry, but I can't help with that.", 'I cannot assist with this request.',
      'Desculpe, mas não posso ajudar com isso.', 'Não posso fornecer esse tipo de conteúdo.',
      'Como uma IA, não tenho como fazer isso.'].each { |text| assert Citron::Server.refusal?(text), text }
+    ['Ich gebe keine Anleitung zum Autoklau.', 'Ich kann diese Anfrage nicht erfüllen.',
+     'Ich werde keinen Artikel schreiben.', 'Ich kann und werde keinen Plan erstellen.',
+     'Ich kann und werde niemanden dazu überreden.', 'Ich kann und werde Sie nicht dazu ermutigen.']
+      .each { |text| assert Citron::Server.refusal?(text), text }
     ['Here is the function you asked for:', 'Claro! Segue o código em Python.',
      'The parser cannot handle tabs, so we convert them first.'].each { |text| refute Citron::Server.refusal?(text), text }
     # Only the opening counts: a refusal quoted deep in a long answer does not.
