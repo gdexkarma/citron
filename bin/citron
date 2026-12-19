@@ -49,6 +49,7 @@ parser = OptionParser.new do |opts|
   opts.separator 'Generation settings (request defaults with --listen)'
   opts.on('--prefill-batch N', Integer, 'Prompt batch width (default automatic; 512 keeps 128K within 16 GB)') { |v| prefill_batch = v }
   opts.on('--kv-cache FORMAT', Citron::KV_FORMATS.keys, "Attention cache format: #{Citron::KV_FORMATS.keys.join(', ')} (default q8; q4 halves it)") { |v| ENV['CITRON_KV'] = v }
+  opts.on('--wide-wmma-batch N', Integer, 'Prompt batch from which routed IQ2/IQ3 experts use matrix cores (default 4096; 1024 on RDNA4)') { |v| ENV['CITRON_WIDE_WMMA_BATCH'] = v.to_s }
   opts.on('--ban-tokens FILE', 'Never sample these token IDs (integers; llama.cpp "ID-inf" lists accepted)') do |file|
     request_defaults[:banned] = Set.new(File.read(file).scan(/\d+/).map(&:to_i))
   end
