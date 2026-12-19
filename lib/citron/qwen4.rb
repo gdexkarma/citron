@@ -1121,10 +1121,14 @@ module Citron
     def initialize(model)
       @embedding = model.tensors.fetch('token_embd.weight')
       @copies = model.metadata.fetch('qwen4exp.hyper_connection.count')
-      shard_path = model.path.sub(/-00001-of-00002\.gguf\z/, '-00002-of-00002.gguf')
-      shard = GGUF.new(shard_path)
-      raise 'expected second Qwen4 shard' unless shard.metadata['split.no'] == 1
-      @table = shard.tensors.fetch('per_layer_token_embd.weight')
+      table_path = model.path
+      @table = model.tensors['per_layer_token_embd.weight']
+      unless @table
+        table_path = model.path.sub(/-00001-of-00002\.gguf\z/, '-00002-of-00002.gguf')
+        shard = GGUF.new(table_path)
+        raise 'expected second Qwen4 shard' unless shard.metadata['split.no'] == 1
+        @table = shard.tensors.fetch('per_layer_token_embd.weight')
+      end
       @multipliers, @offsets, @sizes, @per_gram, @eos = %w[layer_multipliers head_offsets head_vocab_sizes heads_per_ngram eos_token_id].map { |k| model.metadata.fetch("qwen4exp.ple.#{k}") }
       depth = @multipliers.size-1
       raise 'invalid PLE hash geometry' unless depth.positive? && @per_gram.positive? &&
@@ -1133,7 +1137,7 @@ module Citron
       @multipliers,@offsets,@sizes = @multipliers.pack('Q*'),@offsets.pack('L*'),@sizes.pack('L*')
       @history = Array.new(depth, @eos)
       @main = Weights::MappedRows.new(model.path,@embedding)
-      @shard = Weights::MappedRows.new(shard_path,@table)
+      @shard = Weights::MappedRows.new(table_path,@table)
     rescue StandardError
       @main&.close
       raise
