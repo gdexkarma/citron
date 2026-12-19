@@ -53,7 +53,7 @@ For this model, Citron's automatic prompt batch is 4,096 once the context reache
 
 #### Faster long prompts: IQ experts on matrix cores from batch 1024
 
-Routed IQ2/IQ3 experts use the cooperative-matrix (WMMA) kernel only when the prompt batch is at least 4,096, a threshold tuned on RDNA3. On RDNA4 it pays off from 1,024. `CITRON_WIDE_WMMA_BATCH` sets the threshold (default 4096). With `CITRON_WIDE_WMMA_BATCH=1024 --prefill-batch 2048`, 128K still fits and uses less VRAM than batch 512:
+Routed IQ2/IQ3 experts use the cooperative-matrix (WMMA) kernel only when the prompt batch is at least 4,096, a threshold tuned on RDNA3. On RDNA4 it pays off from 1,024. `--wide-wmma-batch` (env `CITRON_WIDE_WMMA_BATCH`) sets the threshold (default 4096). With `--wide-wmma-batch 1024 --prefill-batch 2048`, 128K still fits and uses less VRAM than batch 512:
 
 | RX 9070 XT, IQ3_XXS | batch 512 | batch 2048, WMMA experts |
 |---|---:|---:|
